@@ -1,0 +1,1 @@
+label=k1.25 C_kbps=5000 R_kbps=535 N=5 BE_kbps=7500 dur_s=30 rep=5 date=2026-11-25T15:23:54+00:00

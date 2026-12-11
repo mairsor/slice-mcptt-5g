@@ -1,0 +1,10 @@
+logs/
+results/
+demo*/
+__pycache__/
+# datos crudos de los barridos (1,7 GB); solo van las tres corridas de la fig. 6
+barrido/raw/
+barrido_arp/raw/*
+!barrido_arp/raw/k1.0_C5000_R428_N5_BE10000_r3/
+!barrido_arp/raw/k1.1_C5000_R1883_N20_BE7500_r3/
+!barrido_arp/raw/k1.25_C5000_R535_N5_BE7500_r5/

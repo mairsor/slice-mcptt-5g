@@ -1,0 +1,15 @@
+QoS: C=5000 kbps, R=1883 kbps
+_uuid               : 44182dd9-919b-4fe2-aa49-615a3977ef2e
+dscp                : []
+external_ids        : {}
+other_config        : {max-rate="5000000", min-rate="3117000"}
+
+_uuid               : a62e4256-338b-477f-b34b-647688374b81
+dscp                : []
+external_ids        : {}
+other_config        : {max-rate="1883000", min-rate="1883000"}
+NXST_FLOW reply (xid=0x4):
+ cookie=0x0, duration=0.031s, table=0, n_packets=0, n_bytes=0, idle_age=0, priority=100,ip,in_port=7,nw_src=10.60.0.0/16 actions=set_queue:1,NORMAL
+ cookie=0x0, duration=0.027s, table=0, n_packets=0, n_bytes=0, idle_age=0, priority=100,ip,in_port=7,nw_src=10.61.0.0/16 actions=set_queue:0,NORMAL
+ cookie=0x0, duration=0.024s, table=0, n_packets=0, n_bytes=0, idle_age=0, priority=100,arp,in_port=7 actions=set_queue:1,NORMAL
+ cookie=0x0, duration=0.041s, table=0, n_packets=0, n_bytes=0, idle_age=0, priority=0 actions=NORMAL

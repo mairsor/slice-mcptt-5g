@@ -1,0 +1,10 @@
+  testbed sin conectividad 2026-11-25 04:13:54: reinicio con start_all.sh
+N6 listo: UPF n6=10.200.0.1, dn=10.200.0.2, puertos OVS: n6-dn n6-upf
+[2026-11-25 04:14:33.587] [app] [info] Connection setup for PDU session[1] is successful, TUN interface[uesimtun0, 10.60.0.1] is up.
+[2026-11-25 04:14:39.531] [app] [info] Connection setup for PDU session[1] is successful, TUN interface[uesimtun1, 10.61.0.1] is up.
+  testbed recuperado 2026-11-25 04:14:47
+  testbed sin conectividad 2026-11-25 10:07:13: reinicio con start_all.sh
+N6 listo: UPF n6=10.200.0.1, dn=10.200.0.2, puertos OVS: n6-dn n6-upf
+[2026-11-25 10:07:53.393] [app] [info] Connection setup for PDU session[1] is successful, TUN interface[uesimtun0, 10.60.0.1] is up.
+[2026-11-25 10:07:59.342] [app] [info] Connection setup for PDU session[1] is successful, TUN interface[uesimtun1, 10.61.0.1] is up.
+  testbed recuperado 2026-11-25 10:08:06

@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Panel en vivo · slice de misión crítica</title>
+<style>
+  :root { --bg:#f9f9f9; --card:#ffffff; --ink:#191919; --ink2:#666666; --grid:#e6e6e6; --line:#d0d0d0;
+          --voz:#257de0; --be:#f47230; --ok:#0aac23; --bad:#dc3c3d; --band:#f1f1f1; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0b0b0b; --card:#191919; --ink:#efefef; --ink2:#9c9c9c; --grid:#2c2c2c; --line:#3a3a3a;
+            --voz:#338ced; --be:#e76624; --ok:#0aac23; --bad:#dc3c3d; --band:#242424; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.4 "Segoe UI", system-ui, sans-serif; }
+  main { max-width:1180px; margin:0 auto; padding:18px 20px 40px; }
+  header { display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; margin-bottom:12px; }
+  h1 { font-size:20px; margin:0; }
+  h2 { font-size:15px; margin:0 0 2px; }
+  .sub { color:var(--ink2); font-size:12.5px; margin:0 0 8px; }
+  .estado { margin-left:auto; color:var(--ink2); font-size:13px; }
+  .punto { display:inline-block; width:9px; height:9px; border-radius:50%; background:var(--ink2); margin-right:6px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin-bottom:14px; }
+  .tiles { display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:12px; margin-bottom:14px; }
+  .tile { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 14px; }
+  .tile .n { font-size:24px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .tile .l { color:var(--ink2); font-size:12.5px; }
+  .sw { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:6px; vertical-align:-1px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  @media (max-width:900px) { .grid2 { grid-template-columns:1fr; } }
+  .legend { display:flex; gap:16px; font-size:12.5px; color:var(--ink2); margin:2px 0 4px; }
+  svg { display:block; width:100%; height:auto; overflow:visible; }
+  svg text { fill:var(--ink2); font-size:11px; font-variant-numeric:tabular-nums; }
+  .tip { position:fixed; pointer-events:none; background:var(--card); border:1px solid var(--line); border-radius:6px;
+         padding:6px 9px; font-size:12px; box-shadow:0 2px 8px rgba(0,0,0,.15); display:none; z-index:9; white-space:nowrap; }
+  table { width:100%; border-collapse:collapse; font-size:12.5px; font-variant-numeric:tabular-nums; }
+  th, td { padding:5px 8px; border-bottom:1px solid var(--grid); text-align:right; }
+  th { color:var(--ink2); font-weight:600; } th:first-child, td:first-child { text-align:left; }
+  .si, .no { font-weight:600; } .si { color:var(--ok); } .no { color:var(--bad); }
+  .vacio { color:var(--ink2); padding:30px 0; text-align:center; }
+  code { font-family:Consolas, monospace; font-size:12px; }
+  .aviso { margin:8px 0 0; padding:8px 12px; border-left:4px solid var(--voz); background:var(--band); border-radius:4px; font-size:13.5px; }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Panel en vivo · slice de misión crítica en N6</h1>
+  <span class="estado"><span class="punto" id="punto"></span><span id="estado">conectando…</span></span>
+</header>
+
+<div class="card" id="corrida"><div class="vacio">Sin corrida en curso. Lanza <code>./scripts/run_case.sh …</code> y aparecerá aquí.</div></div>
+
+<div class="tiles">
+  <div class="tile"><div class="l"><span class="sw" style="background:var(--voz)"></span>Voz que sale de la cola</div><div class="n" id="tVoz">–</div></div>
+  <div class="tile"><div class="l"><span class="sw" style="background:var(--be)"></span>Best-effort que sale de la cola</div><div class="n" id="tBe">–</div></div>
+  <div class="tile"><div class="l">Espera estimada en la cola de voz</div><div class="n" id="tDv">–</div></div>
+  <div class="tile"><div class="l">Espera estimada en la cola best-effort</div><div class="n" id="tDb">–</div></div>
+  <div class="tile"><div class="l">Descartes por segundo (voz / BE)</div><div class="n" id="tDr">–</div></div>
+</div>
+
+<div class="card">
+  <h2 id="vTit">Retardo de ida de la voz, en vivo (llamada 1)</h2>
+  <p class="sub">Cada punto es un paquete de voz medido por irtt (cada 20 ms). Franja gris: desde que entra el tráfico del público (≈ 1 s). Línea punteada: PDB = 75 ms. Marcas rojas abajo: paquetes perdidos. Requiere lanzar la corrida con <code>LIVE=1</code>.</p>
+  <svg id="gVz" viewBox="0 0 1100 240"></svg>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <h2>Throughput por cola</h2>
+    <p class="sub">Mb/s a la salida del HTB en n6-dn (contadores de <code>tc -s class</code>, cada 1 s). Línea punteada: capacidad C.</p>
+    <div class="legend"><span><span class="sw" style="background:var(--voz)"></span>Voz (cola 1)</span><span><span class="sw" style="background:var(--be)"></span>Best-effort (cola 0)</span></div>
+    <svg id="gTh" viewBox="0 0 540 220"></svg>
+  </div>
+  <div class="card">
+    <h2>Espera estimada en cada cola</h2>
+    <p class="sub">ms = paquetes en cola (backlog) × 8 / tasa de salida. Línea punteada: PDB = 75 ms.</p>
+    <div class="legend"><span><span class="sw" style="background:var(--voz)"></span>Voz (cola 1)</span><span><span class="sw" style="background:var(--be)"></span>Best-effort (cola 0)</span></div>
+    <svg id="gDl" viewBox="0 0 540 220"></svg>
+  </div>
+</div>
+
+<div class="card">
+  <h2 id="uTit">Última corrida terminada: retardo de ida medido por irtt</h2>
+  <p class="sub" id="uSub">Máximo entre llamadas en bloques de 50 ms. Franja gris: ventana de medición de 30 s. Marcas rojas abajo: paquetes perdidos.</p>
+  <svg id="gUl" viewBox="0 0 1100 240"></svg>
+</div>
+
+<div class="card">
+  <h2>Resultados por corrida</h2>
+  <p class="sub" id="rSub">Una fila por corrida (la escribe <code>summarize.py</code>). Cumple = P99 ≤ 75 ms y pérdida ≤ 1 %.</p>
+  <div id="tabla"><div class="vacio">Aún no hay resultados.</div></div>
+</div>
+</main>
+<div class="tip" id="tip"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const NS = 'http://www.w3.org/2000/svg';
+const fmt = (x, d = 2) => x == null || isNaN(x) ? '–' : x.toLocaleString('es-PE', { maximumFractionDigits: d, minimumFractionDigits: d });
+const ms = x => x == null ? '–' : x < 10 ? fmt(x, 2) + ' ms' : fmt(x, 0) + ' ms';
+const VENT = 90;                     // segundos de historia en las gráficas en vivo
+let hist = [], prev = null, ultimaDir = null;
+
+function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.appendChild(e); return e; }
+function nice(max) { const p = Math.pow(10, Math.floor(Math.log10(max))); return [1, 2, 2.5, 5, 10].map(m => m * p).find(v => v >= max); }
+
+// Gráfica de líneas genérica: series = [{color, pts:[[x,y|null]...], name, unit}], refs = [{y, label}]
+function lineas(svg, series, o) {
+  svg.innerHTML = '';
+  const W = +svg.viewBox.baseVal.width, H = +svg.viewBox.baseVal.height, m = { l: 46, r: 12, t: 10, b: 26 };
+  const xs = series.flatMap(s => s.pts.map(p => p[0]));
+  const ys = series.flatMap(s => s.pts.map(p => p[1])).filter(v => v != null).concat((o.refs || []).map(r => r.y), [o.ymin || 1e-9]);
+  if (!xs.length) { el('text', { x: W / 2, y: H / 2, 'text-anchor': 'middle' }, svg).textContent = 'Esperando datos…'; return; }
+  const x0 = o.x0 ?? Math.min(...xs), x1 = o.x1 ?? Math.max(...xs), y1 = nice(Math.max(...ys) * 1.05);
+  const X = x => m.l + (x - x0) / Math.max(x1 - x0, 1e-9) * (W - m.l - m.r), Y = y => H - m.b - y / y1 * (H - m.t - m.b);
+  (o.bands || []).forEach(([a, b]) => el('rect', { x: X(a), y: m.t, width: X(b) - X(a), height: H - m.t - m.b, fill: css('--band') }, svg));
+  for (let i = 0; i <= 4; i++) {
+    const v = y1 * i / 4, y = Y(v);
+    el('line', { x1: m.l, x2: W - m.r, y1: y, y2: y, stroke: css('--grid'), 'stroke-width': 1 }, svg);
+    el('text', { x: m.l - 6, y: y + 4, 'text-anchor': 'end' }, svg).textContent = o.yfmt(v);
+  }
+  const nt = 6;
+  for (let i = 0; i <= nt; i++) { const v = x0 + (x1 - x0) * i / nt; el('text', { x: X(v), y: H - 8, 'text-anchor': 'middle' }, svg).textContent = o.xfmt(v); }
+  (o.refs || []).forEach(r => {
+    el('line', { x1: m.l, x2: W - m.r, y1: Y(r.y), y2: Y(r.y), stroke: css('--ink2'), 'stroke-dasharray': '4 4', 'stroke-width': 1 }, svg);
+    el('text', { x: W - m.r, y: Y(r.y) - 4, 'text-anchor': 'end' }, svg).textContent = r.label;
+  });
+  (o.marks || []).forEach(x => el('line', { x1: X(x), x2: X(x), y1: H - m.b, y2: H - m.b - 7, stroke: css('--bad'), 'stroke-width': 1.5 }, svg));
+  series.forEach(s => {
+    let d = '', pen = false;
+    s.pts.forEach(([x, y]) => { if (y == null) { pen = false; return; } d += (pen ? 'L' : 'M') + X(x).toFixed(1) + ',' + Y(y).toFixed(1); pen = true; });
+    el('path', Object.assign({ d, fill: 'none', stroke: s.color, 'stroke-width': 2, 'stroke-linejoin': 'round' }, s.dash ? { 'stroke-dasharray': '6 4' } : {}), svg);
+  });
+  // capa de hover: cruz + tooltip con todas las series en ese instante
+  const cruz = el('line', { y1: m.t, y2: H - m.b, stroke: css('--ink2'), 'stroke-width': 1, visibility: 'hidden' }, svg);
+  const hit = el('rect', { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: 'transparent' }, svg);
+  const tip = $('tip');
+  hit.onmousemove = ev => {
+    const r = svg.getBoundingClientRect(), xv = x0 + ((ev.clientX - r.left) * W / r.width - m.l) / (W - m.l - m.r) * (x1 - x0);
+    const filas = series.map(s => { let b = null; s.pts.forEach(p => { if (!b || Math.abs(p[0] - xv) < Math.abs(b[0] - xv)) b = p; }); return [s, b]; }).filter(f => f[1]);
+    if (!filas.length) return;
+    cruz.setAttribute('x1', X(filas[0][1][0])); cruz.setAttribute('x2', X(filas[0][1][0])); cruz.setAttribute('visibility', 'visible');
+    tip.innerHTML = '<b>' + o.xfmt(filas[0][1][0], true) + '</b>' + filas.map(([s, p]) => `<br><span class="sw" style="background:${s.color}"></span>${s.name}: ${o.tfmt(p[1], p)}`).join('');
+    tip.style.display = 'block'; tip.style.left = (ev.clientX + 14) + 'px'; tip.style.top = (ev.clientY + 12) + 'px';
+  };
+  hit.onmouseleave = () => { tip.style.display = 'none'; cruz.setAttribute('visibility', 'hidden'); };
+}
+
+async function api(r) { const x = await fetch('/api/' + r); if (!x.ok) throw new Error((await x.json()).error); return x.json(); }
+
+async function vivo() {
+  let v;
+  try { v = await api('vivo'); $('punto').style.background = css('--ok'); $('estado').textContent = 'conectado · ' + new Date().toLocaleTimeString('es-PE'); }
+  catch (e) { $('punto').style.background = css('--bad'); $('estado').textContent = 'sin conexión con panel.py'; return; }
+  const c = v.colas, p = { t: v.t, mc: null, be: null, dmc: null, dbe: null, drop: [0, 0] };
+  if (prev && v.t > prev.t) {
+    const dt = v.t - prev.t;
+    for (const q of ['mc', 'be']) if (c[q] && prev.colas[q] && c[q].sent >= prev.colas[q].sent) {
+      p[q] = (c[q].sent - prev.colas[q].sent) * 8 / dt / 1e6;
+      const tasa = p[q] * 1e6 > 0.5 * c[q].ceil ? p[q] * 1e6 : c[q].ceil;   // si casi no sale nada, usar la tasa máxima
+      p['d' + q] = c[q].backlog * 8 / tasa * 1000;
+      p.drop[q === 'mc' ? 0 : 1] = Math.max(0, (c[q].dropped - prev.colas[q].dropped) / dt);
+    }
+  }
+  prev = v;
+  const unica = c.be && !c.mc;
+  if (unica) p.dmc = p.dbe;            // sin reserva la voz espera en la misma cola que el público
+  if (p.mc != null || p.be != null) hist.push(p);
+  hist = hist.filter(h => h.t > v.t - VENT);
+  $('tVoz').textContent = unica ? 'mezclada en cola 0' : p.mc == null ? '–' : fmt(p.mc * 1000, 1) + ' kb/s';
+  $('tBe').textContent = p.be == null ? '–' : fmt(p.be, 2) + ' Mb/s';
+  $('tDv').textContent = ms(p.dmc);
+  $('tDb').textContent = ms(p.dbe);
+  $('tDr').textContent = prev ? fmt(p.drop[0], 0) + ' / ' + fmt(p.drop[1], 0) : '–';
+
+  const k = v.corrida;
+  if (k) {
+    const trans = v.t - k.inicio, kTxt = k.R ? 'k = ' + fmt(k.k, 2) : 'sin reserva';
+    $('corrida').innerHTML = `<h2>Corrida en curso: ${k.label} · ${kTxt}</h2>
+      <p class="sub">C = ${fmt(k.C / 1000, 1)} Mb/s · R = ${fmt(k.R, 1)} kb/s · N = ${k.N} llamadas (D = ${fmt(k.N * 85.6, 1)} kb/s) · best-effort ofrecido = ${fmt(k.BE / 1000, 1)} Mb/s · repetición ${k.rep}
+      · <code>${k.dir}</code></p><div class="sub"><b>${fmt(trans, 0)} s</b> desde el inicio (las llamadas duran 35 s; la ventana de medición va de 3 a 33 s)</div>
+      <p class="aviso">${k.R ? `<b>Con reserva:</b> la voz va por su propia cola 1 con R = ${fmt(k.R, 0)} kb/s garantizados; el público usa la cola 0 y la llena sin afectar a la voz.`
+        : `<b>Sin reserva:</b> voz y público comparten UNA sola cola. La voz espera detrás de los paquetes del público (línea azul punteada = la misma espera que la cola naranja).`}
+      El retardo real de cada paquete de voz (irtt) aparece abajo al terminar la corrida.</p>`;
+  } else $('corrida').innerHTML = '<div class="vacio">Sin corrida en curso. Lanza <code>./scripts/run_case.sh …</code> y aparecerá aquí.</div>';
+
+  const vz = v.voz;
+  if (vz && vz.pts) {
+    const kk = vz.corrida, pts = vz.pts.map(([s, d]) => [s * 0.02, d]);
+    $('vTit').textContent = `Retardo de ida de la voz, en vivo (llamada 1) · ${kk.R ? 'k = ' + fmt(kk.k, 2) : 'sin reserva'}${k ? '' : ' · terminada'}`;
+    lineas($('gVz'), [{ color: css('--voz'), name: 'Retardo de ida', pts }],
+      { x0: 0, x1: Math.max(35, pts.length ? pts[pts.length - 1][0] : 0), refs: [{ y: 75, label: 'PDB 75 ms' }], bands: [[1, Math.max(35, pts.length * 0.02)]],
+        marks: pts.filter(p => p[1] == null).map(p => p[0]), xfmt: x => fmt(x, 0) + ' s', yfmt: y => fmt(y, 0), tfmt: y => y == null ? 'perdido' : ms(y) });
+  } else lineas($('gVz'), [], {});
+
+  const t1 = v.t, xf = (x, tip) => tip ? 'hace ' + fmt(t1 - x, 0) + ' s' : '−' + fmt(t1 - x, 0) + ' s';
+  const C = c.be ? c.be.ceil / 1e6 : null;
+  lineas($('gTh'), [
+    { color: css('--voz'), name: 'Voz', pts: hist.map(h => [h.t, h.mc]) },
+    { color: css('--be'), name: 'Best-effort', pts: hist.map(h => [h.t, h.be]) }],
+    { x0: t1 - VENT, x1: t1, refs: C ? [{ y: C, label: 'C = ' + fmt(C, 0) + ' Mb/s' }] : [], xfmt: xf, yfmt: y => fmt(y, 1), tfmt: y => y == null ? '–' : fmt(y, 3) + ' Mb/s' });
+  lineas($('gDl'), [
+    { color: css('--voz'), name: unica ? 'Voz (comparte la cola 0)' : 'Voz', dash: unica, pts: hist.map(h => [h.t, h.dmc]) },
+    { color: css('--be'), name: 'Best-effort', pts: hist.map(h => [h.t, h.dbe]) }],
+    { x0: t1 - VENT, x1: t1, refs: [{ y: 75, label: 'PDB 75 ms' }], xfmt: xf, yfmt: y => fmt(y, 0), tfmt: y => ms(y) });
+}
+
+async function resultados() {
+  let r; try { r = await api('resultados'); } catch (e) { return; }
+  if (!r.archivo) return;
+  $('rSub').innerHTML = `<code>${r.archivo}</code> · ${r.total} corridas (se muestran las últimas 40). Cumple = P99 ≤ 75 ms y pérdida ≤ 1 %.`;
+  const n = (x, d) => fmt(parseFloat(x), d);
+  $('tabla').innerHTML = '<table><tr><th>Etiqueta</th><th>C (Mb/s)</th><th>N</th><th>BE (Mb/s)</th><th>R (kb/s)</th><th>k</th><th>P50 (ms)</th><th>P99 (ms)</th><th>Pérdida (%)</th><th>Voz (kb/s)</th><th>BE (Mb/s)</th><th>¿Cumple?</th></tr>' +
+    r.filas.map(f => `<tr><td>${f.label} r${f.rep}</td><td>${n(f.C_kbps / 1000, 1)}</td><td>${f.N}</td><td>${n(f.BE_kbps / 1000, 1)}</td><td>${n(f.R_kbps, 1)}</td>
+      <td>${f.k ? fmt(f.k, 2) : 'sin reserva'}</td><td>${n(f.p50_ms, 2)}</td><td>${n(f.p99_ms, 2)}</td><td>${n(f.loss_pct, 2)}</td>
+      <td>${n(f.mc_goodput_mbps * 1000, 1)}</td><td>${n(f.be_goodput_mbps, 2)}</td>
+      <td>${f.cumple === 'True' ? '<span class="si">✓ sí</span>' : '<span class="no">✗ no</span>'}</td></tr>`).join('') + '</table>';
+}
+
+async function ultima() {
+  let u; try { u = await api('ultima'); } catch (e) { return; }
+  if (!u.corrida || u.corrida.dir === ultimaDir) return;
+  ultimaDir = u.corrida.dir;
+  const k = u.corrida, b = u.bloques;
+  $('uTit').textContent = `Última corrida terminada: ${k.label} r${k.rep} · ${k.R ? 'k = ' + fmt(k.k, 2) : 'sin reserva'} · N = ${k.N} · C = ${fmt(k.C / 1000, 1)} Mb/s`;
+  lineas($('gUl'), [{ color: css('--voz'), name: 'Retardo de ida (máx. del bloque)', pts: b.map(x => [x[0], x[1]]) }],
+    { x0: 0, refs: [{ y: 75, label: 'PDB 75 ms' }], bands: u.ventana.length === 2 ? [u.ventana] : [],
+      marks: b.filter(x => x[2] > 0).map(x => x[0]), xfmt: x => fmt(x, 0) + ' s', yfmt: y => fmt(y, 0),
+      tfmt: (y, p) => { const x = b.find(q => q[0] === p[0]); return ms(y) + (x && x[2] ? ` · ${x[2]} de ${x[3]} perdidos` : ''); } });
+}
+
+vivo(); resultados(); ultima();
+setInterval(vivo, 1000);
+setInterval(() => { resultados(); ultima(); }, 3000);
+</script>
+</body>
+</html>

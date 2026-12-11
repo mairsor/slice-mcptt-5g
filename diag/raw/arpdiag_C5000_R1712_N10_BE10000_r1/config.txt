@@ -1,0 +1,1 @@
+label=arpdiag C_kbps=5000 R_kbps=1712 N=10 BE_kbps=10000 dur_s=60 rep=1 date=2026-11-25T13:39:25+00:00

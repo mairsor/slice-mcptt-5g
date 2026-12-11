@@ -1,0 +1,5 @@
+NXST_FLOW reply (xid=0x4):
+ cookie=0x0, duration=64.627s, table=0, n_packets=31676, n_bytes=6777214, idle_age=0, priority=100,ip,in_port=5,nw_src=10.60.0.0/16 actions=set_queue:1,NORMAL
+ cookie=0x0, duration=64.623s, table=0, n_packets=64546, n_bytes=80155696, idle_age=0, priority=100,ip,in_port=5,nw_src=10.61.0.0/16 actions=set_queue:0,NORMAL
+ cookie=0x0, duration=64.620s, table=0, n_packets=5, n_bytes=210, idle_age=1, priority=100,arp,in_port=5 actions=set_queue:1,NORMAL
+ cookie=0x0, duration=64.637s, table=0, n_packets=31688, n_bytes=6777810, idle_age=0, priority=0 actions=NORMAL

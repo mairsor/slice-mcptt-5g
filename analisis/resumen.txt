@@ -1,0 +1,57 @@
+barrido: 630 corridas; con k >= 1: 450, con interrupcion 111 (25%); perdida en interrupciones / perdida total (k >= 1): 99%
+barrido_arp: 270 corridas; con k >= 1: 270, con interrupcion 37 (14%); perdida en interrupciones / perdida total (k >= 1): 98%
+Descartes de la cola critica con k >= 1: 0 (verificado)
+
+Cumplimiento por k (ambos barridos). "limpias" = sin interrupciones; cota = prob. maxima de incumplir con 95 % de confianza:
+   k  corridas  no_cumplen  limpias  limpias_no_cumplen  cota95
+0.00        90          90        0                 NaN     NaN
+0.90        90          90        0                 NaN     NaN
+1.00       180          27      144                 0.0   0.021
+1.10       180          27      137                 0.0   0.022
+1.25       180          24      151                 0.0   0.020
+1.50        90          21       67                 0.0   0.044
+2.00        90          14       73                 0.0   0.040
+Todas las limpias con k >= 1: 572 corridas, no cumplen 0, cota 0.5%
+Limpias con k >= 1: P99 mediana 1.18 ms, maximo 24.6 ms; perdida maxima 0.07 %
+
+Sin reserva: P99 mediana por (C, B) de 756 a 1680 ms; perdida mediana de 15.1 a 68.6 %
+
+Modelo de cola con k = 0,9 (mediana de 15 corridas):
+ C_kbps  N  t_llenado_s  p99_modelo_ms  p99_medido_ms  perdida_modelo_pct  perdida_medida_pct
+   5000  5         40.0           3667           3619                0.00                0.00
+   5000 10         20.0           2222           2224                4.33                4.35
+   5000 20         10.0           1111           1112                7.67               11.23
+  10000  5         40.0           3667           3620                0.00                0.00
+  10000 10         20.0           2222           2224                4.33                4.31
+  10000 20         10.0           1111           1112                7.67                7.59
+
+Aislamiento: 2 de 42 grupos con p < 0,05 (Kruskal-Wallis, P99 vs carga del publico)
+
+Corridas con interrupcion, barrido principal (k >= 1), y p-valor chi-cuadrado:
+  por m: 1: 18/150, 1.5: 38/150, 2: 55/150   p = 4.5e-06
+  por N: 5: 27/150, 10: 29/150, 20: 55/150   p = 0.00016
+  por C_kbps: 5000: 87/225, 10000: 24/225   p = 1.2e-11
+  por k: 1: 24/90, 1.1: 26/90, 1.25: 21/90, 1.5: 23/90, 2: 17/90   p = 0.59
+
+Retenciones sin perdida (h >= 0,3 s): 15
+  k = 1: 6 de 6 no se recuperan antes del fin (el modelo dice: nunca)
+  k > 1: T_rec medido / modelo, mediana 0.93, rango 0.82 a 0.95
+    barrido                              dir    k   h_s  T_rec_s  T_mod_s  disponible_s
+barrido_arp   k1.0_C10000_R428_N5_BE10000_r1 1.00 0.425    16.66    16.66         16.66
+barrido_arp   k1.0_C5000_R1712_N20_BE5000_r2 1.00 0.475    23.88    23.89         23.89
+barrido_arp    k1.0_C5000_R428_N5_BE10000_r3 1.00 0.475    31.01    31.01         31.01
+barrido_arp k1.0_C10000_R1712_N20_BE15000_r3 1.00 0.650    30.23    30.23         30.23
+barrido_arp   k1.0_C5000_R1712_N20_BE5000_r1 1.00 0.800    17.82    17.82         17.82
+barrido_arp   k1.0_C10000_R428_N5_BE20000_r3 1.00 0.900    33.43    33.43         33.43
+barrido_arp  k1.1_C10000_R942_N10_BE15000_r2 1.10 0.375     2.78     2.93         30.36
+barrido_arp  k1.1_C10000_R942_N10_BE20000_r5 1.10 0.600     1.36     1.36          1.36
+barrido_arp   k1.1_C5000_R1883_N20_BE7500_r3 1.10 0.600     4.26     5.18         32.53
+barrido_arp   k1.1_C10000_R471_N5_BE15000_r4 1.10 0.600     0.83     0.84          0.84
+barrido_arp    k1.1_C5000_R942_N10_BE5000_r1 1.10 0.775     0.66     0.66          0.66
+barrido_arp    k1.1_C5000_R942_N10_BE7500_r3 1.10 0.975     7.67     8.93         30.01
+barrido_arp    k1.25_C5000_R535_N5_BE5000_r5 1.25 0.550     1.74     1.83         30.48
+barrido_arp    k1.25_C5000_R535_N5_BE7500_r5 1.25 0.600     1.91     2.03         18.53
+barrido_arp    k1.25_C5000_R535_N5_BE7500_r5 1.25 0.675     2.13     2.33         11.68
+
+Goodput del publico / C, media por k (barrido principal): 0: 0.912, 0.9: 0.857, 1: 0.842, 1.1: 0.843, 1.25: 0.843, 1.5: 0.843, 2: 0.842
+CPU media 7.3 %, maxima 48.0 %
